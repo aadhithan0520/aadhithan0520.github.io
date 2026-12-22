@@ -35,7 +35,7 @@
   var roles = ['PHP Laravel Web Developer', 'Junior Laravel Developer', 'PHP Developer', 'Graphic Designer'];
   if (typed && !reduced) {
     var ri = 0, ci = roles[0].length, deleting = true;
-    (function tick() {
+    setTimeout(function tick() {
       var word = roles[ri];
       typed.textContent = word.slice(0, ci);
       var delay = deleting ? 42 : 78;
@@ -47,7 +47,7 @@
         if (ci === roles[ri].length) { deleting = true; delay = 2100; }
       }
       setTimeout(tick, delay);
-    })();
+    }, 2000);
   }
 
   /* skill bars widths */
@@ -93,11 +93,6 @@
       });
     }, { threshold: 0.1 });
     document.querySelectorAll('.counter').forEach(function (el) { cio.observe(el); });
-    setTimeout(function () {
-      document.querySelectorAll('.counter').forEach(function (el) {
-        if (el.textContent === '0') animateCounter(el);
-      });
-    }, 2500);
   }
 
   /* active nav link */
@@ -155,10 +150,12 @@
         card.style.setProperty('--mx', px * 100 + '%');
         card.style.setProperty('--my', py * 100 + '%');
         if (card.classList.contains('tilt')) {
+          card.style.transition = 'transform .15s ease-out,border-color .35s,box-shadow .35s';
+          card.style.transitionDelay = '0s';
           card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - py) * 7) + 'deg) rotateY(' + ((px - 0.5) * 9) + 'deg) translateY(-4px)';
         }
       });
-      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+      card.addEventListener('mouseleave', function () { card.style.transform = ''; card.style.transition = ''; card.style.transitionDelay = ''; });
     });
 
     document.querySelectorAll('.magnetic').forEach(function (btn) {
@@ -191,7 +188,12 @@
       });
     }
     resize();
-    window.addEventListener('resize', resize);
+    var lastW = window.innerWidth, resizeTimer;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return; /* ignore mobile URL-bar height changes */
+      lastW = window.innerWidth;
+      clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 200);
+    });
     document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) loop(); });
     function loop() {
       if (!running) return;
