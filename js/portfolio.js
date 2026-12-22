@@ -57,6 +57,7 @@
 
   /* counters */
   function animateCounter(el) {
+    if (el.dataset.done) return; el.dataset.done = '1';
     var target = parseInt(el.getAttribute('data-target'), 10) || 0;
     if (reduced) { el.textContent = target; return; }
     var start = null, dur = 1600;
@@ -85,6 +86,18 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(function (el) { io.observe(el); });
+    /* counters: observe directly too, with a safety fallback */
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { animateCounter(entry.target); cio.unobserve(entry.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.counter').forEach(function (el) { cio.observe(el); });
+    setTimeout(function () {
+      document.querySelectorAll('.counter').forEach(function (el) {
+        if (el.textContent === '0') animateCounter(el);
+      });
+    }, 2500);
   }
 
   /* active nav link */
