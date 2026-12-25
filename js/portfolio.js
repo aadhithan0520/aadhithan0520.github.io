@@ -44,7 +44,7 @@
         if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; delay = 350; }
       } else {
         ci++;
-        if (ci === roles[ri].length) { deleting = true; delay = 2100; }
+        if (ci === roles[ri].length) { typed.textContent = roles[ri]; deleting = true; delay = 2100; }
       }
       setTimeout(tick, delay);
     }, 2000);
